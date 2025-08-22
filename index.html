@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+
+<body>
+    <header>
+        <img src="https://img.icons8.com/color/96/hospital.png" alt="Hospital Logo">
+        <h1>Hospital Management System</h1>
+    </header>
+
+    <form id="healthForm">
+        <!-- Patient Details -->
+        <div class="box">
+            <h3>1. Patient Details</h3>
+            <label>Name:</label>
+            <input type="text" name="name" required>
+
+            <label>Age:</label>
+            <input type="number" name="age" required>
+
+            <label>Gender:</label>
+            <select name="gender">
+                <option>Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+            </select>
+
+            <label>Contact:</label>
+            <input type="number" name="contact">
+
+            <label>Address:</label>
+            <textarea name="address"></textarea>
+        </div>
+
+        <!-- Symptoms & Treatment -->
+        <div class="box">
+            <h3>2. Symptoms and Treatment</h3>
+            <label>Symptoms:</label>
+            <select name="symptoms" id="symptoms" onchange="setDefaultFee()" required>
+                <option value="">-- Select Symptom --</option>
+                <option value="Cough">Cough</option>
+                <option value="Headache">Headache</option>
+                <option value="Body Pain">Body Pain</option>
+                <option value="Cold">Cold</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Fees (₹):</label>
+            <input type="number" name="fees" id="fees" readonly>
+
+            <label>Treatment:</label>
+            <select name="treatment">
+                <option>Medication</option>
+                <option>Therapy</option>
+                <option>Surgery</option>
+            </select>
+
+            <label>Doctor Assigned:</label>
+            <select name="doctor">
+                <option>Select Doctor</option>
+                <option>Dr. Smith</option>
+                <option>Dr. Gupta</option>
+                <option>Dr. Khan</option>
+                <option>Dr. Patel</option>
+            </select>
+        </div>
+
+        <!-- Payment -->
+        <div class="box">
+            <h3>3. Payment Method</h3>
+            <label>Mode:</label>
+            <select name="payment" id="paymentMethod" onchange="showPaymentFields()">
+                <option>Cash</option>
+                <option>Card</option>
+                <option>UPI</option>
+            </select>
+
+            <div id="cardFields">
+                <label>Card Number:</label>
+                <input type="text" name="cardNumber">
+                <label>Expiry Date:</label>
+                <input type="month" name="expiry">
+                <label>CVV:</label>
+                <input type="password" name="cvv">
+            </div>
+
+            <div id="upiField">
+                <label>UPI ID:</label>
+                <input type="text" name="upiId">
+            </div>
+        </div>
+
+        <!-- Appointment -->
+        <div class="box">
+            <h3>4. Appointment Date & Time
+
+            </h3>
+            <label>Appointment Date:</label>
+            <input type="date" name="date" required>
+
+            <label>Time Slot:</label>
+            <input type="time" name="time" required>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="text-align:center;">
+            <button type="submit">Add Patient</button>
+        </div>
+    </form>
+
+    <!-- Bill Output -->
+    <div class="box" id="bill" style="display:none;">
+        <h3>Bill Details</h3>
+        <pre id="billOutput"></pre>
+    </div>
+
+    <script>
+        function showPaymentFields() {
+            const method = document.getElementById('paymentMethod').value;
+            document.getElementById('cardFields').style.display = method === 'Card' ? 'block' : 'none';
+            document.getElementById('upiField').style.display = method === 'UPI' ? 'block' : 'none';
+        }
+
+        function setDefaultFee() {
+            const symptom = document.getElementById("symptoms").value;
+            const feesInput = document.getElementById("fees");
+            let fee = 0;
+
+            switch (symptom) {
+                case "Cough":
+                    fee = 3500;
+                    break;
+                case "Headache":
+                    fee = 4000;
+                    break;
+                case "Body Pain":
+                    fee = 4500;
+                    break;
+                case "Cold":
+                    fee = 5000;
+                    break;
+                default:
+                    fee = 0;
+            }
+
+            feesInput.value = fee;
+        }
+
+        document.getElementById('healthForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = new FormData(form);
+
+            let bill = `
+--- Patient Summary ---
+Name: ${data.get('name')}
+Age: ${data.get('age')} | Gender: ${data.get('gender')}
+Contact: ${data.get('contact')}
+Address: ${data.get('address')}
+
+--- Symptoms & Treatment ---
+Symptoms: ${data.get('symptoms')}
+Fees: ₹${data.get('fees')}
+Treatment: ${data.get('treatment')}
+Doctor: ${data.get('doctor')}
+
+--- Appointment ---
+Date: ${data.get('date')} | Time: ${data.get('time')}
+
+--- Payment ---
+Mode: ${data.get('payment')}
+`;
+
+            if (data.get('payment') === 'Card') {
+                bill += `Card #: ${data.get('cardNumber')}, Exp: ${data.get('expiry')}\n`;
+            } else if (data.get('payment') === 'UPI') {
+                bill += `UPI ID: ${data.get('upiId')}\n`;
+            }
+
+            bill += `\nThank you for registering. Get well soon!`;
+
+            document.getElementById('billOutput').innerText = bill;
+            document.getElementById('bill').style.display = 'block';
+
+            form.reset();
+            showPaymentFields();
+            setDefaultFee();
+        });
+
+        // On page load
+        window.onload = () => {
+            showPaymentFields();
+        };
+    </script>
+</body>
+
+</html>
